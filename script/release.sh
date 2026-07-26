@@ -12,7 +12,7 @@
 # Environment:
 #   CASKARY_HOST   registry host          (default: chris.cask.caskary.dev)
 #   CASKARY_REPO   generic repository     (unset → skip publish, build only)
-#   CASKARY_TOKEN  publish credential     (required only when publishing)
+#   CASKARY_PUBLISH_TOKEN  publish credential     (required only when publishing)
 #   FORK_URL       source repo            (default: the spicetify fork)
 
 set -euo pipefail
@@ -99,25 +99,25 @@ then
   echo "==> CASKARY_REPO unset — build only, formula untouched"
   echo
   echo "    set CASKARY_REPO to publish and update the formula:"
-  echo "      CASKARY_REPO=<repo> CASKARY_TOKEN=<token> $0 ${version} ${fork_ref}"
+  echo "      CASKARY_REPO=<repo> CASKARY_PUBLISH_TOKEN=<token> $0 ${version} ${fork_ref}"
   exit 0
 fi
 
 url="https://${CASKARY_HOST}/${CASKARY_REPO}/generic/${PKG}/${version}/${asset}"
 
-if [[ -n "${CASKARY_TOKEN:-}" ]]
+if [[ -n "${CASKARY_PUBLISH_TOKEN:-}" ]]
 then
   echo "==> publishing to ${url}"
   code="$(curl -sS -o /dev/null -w '%{http_code}' \
     -X PUT \
-    -H "Authorization: Bearer ${CASKARY_TOKEN}" \
+    -H "Authorization: Bearer ${CASKARY_PUBLISH_TOKEN}" \
     -H "Content-Type: application/gzip" \
     --data-binary "@${workdir}/${asset}" \
     "${url}")"
   [[ "${code}" =~ ^2 ]] || die "publish failed: HTTP ${code}"
   echo "    HTTP ${code}"
 else
-  echo "==> no CASKARY_TOKEN — skipping upload, still pointing the formula at ${url}"
+  echo "==> no CASKARY_PUBLISH_TOKEN — skipping upload, still pointing the formula at ${url}"
 fi
 
 echo "==> updating $(basename "${formula}")"

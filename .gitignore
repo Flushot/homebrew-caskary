@@ -1,1 +1,5 @@
 .DS_Store
+
+# Secrets. Never commit — .envrc-personal holds registry credentials.
+.envrc-personal
+.direnv/

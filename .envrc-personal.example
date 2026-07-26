@@ -1,0 +1,19 @@
+# Template for .envrc-personal — copy, fill in, and never commit.
+#
+#   cp .envrc-personal.example .envrc-personal
+#   direnv allow
+#
+# .envrc-personal is gitignored. Keep it that way; these are live credentials.
+
+# Control-plane token used by the `caskary` CLI (repo administration).
+#   caskary auth login
+#   caskary auth status
+export CASKARY_TOKEN=csk_c_REPLACE_ME
+
+# Registry token used by script/release.sh to publish the tarball. Minted
+# against one repository, so it is scoped to exactly what the release needs:
+#   caskary auth token --repo <repo>
+export CASKARY_PUBLISH_TOKEN=csk_REPLACE_ME
+
+# The generic repository holding release tarballs. Uncomment once created.
+# export CASKARY_REPO=<repo>

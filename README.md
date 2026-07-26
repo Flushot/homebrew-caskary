@@ -32,18 +32,43 @@ prints the exact commands.
 `script/release.sh` is the single source of truth. CI calls the same script, so a
 CI build and a local build cannot drift.
 
+### Setup
+
+Credentials load through [direnv](https://direnv.net). `.envrc` is committed and
+holds non-secret config; it sources `.envrc-personal`, which is gitignored and
+holds the tokens.
+
+```sh
+cp .envrc-personal.example .envrc-personal
+$EDITOR .envrc-personal
+direnv allow
+```
+
+Two tokens, easy to confuse — both are caskary credentials but they address
+different planes:
+
+| Variable | Prefix | Used by |
+|---|---|---|
+| `CASKARY_TOKEN` | `csk_c_` | the `caskary` CLI, for repo administration |
+| `CASKARY_PUBLISH_TOKEN` | `csk_` | `script/release.sh`, to PUT the tarball |
+
+Mint the publish token scoped to the one repository it needs:
+`caskary auth token --repo <repo>`.
+
+### Running
+
 ```sh
 # build only — prints the sha256, leaves the formula alone
 ./script/release.sh 0.1.0 genius-sync
 
-# publish and point the formula at it
-CASKARY_REPO=<repo> CASKARY_TOKEN=<token> ./script/release.sh 0.1.0 genius-sync --commit
+# publish and point the formula at it (env comes from direnv)
+./script/release.sh 0.1.0 genius-sync --commit
 ```
 
 Dry run by default; `--commit` records the formula change.
 
 In CI, run the **Release** workflow (`workflow_dispatch`) with a version and a fork
-ref. It needs the `CASKARY_TOKEN` secret and the `CASKARY_REPO` variable.
+ref. It needs the `CASKARY_PUBLISH_TOKEN` secret and the `CASKARY_REPO` variable.
 
 ### Reproducibility
 

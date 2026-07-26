@@ -47,7 +47,7 @@ jobs:
         env:
           CASKARY_HOST: ${{ inputs.caskary_host }}
           CASKARY_REPO: ${{ inputs.caskary_repo }}
-          CASKARY_TOKEN: ${{ secrets.CASKARY_TOKEN }}
+          CASKARY_PUBLISH_TOKEN: ${{ secrets.CASKARY_PUBLISH_TOKEN }}
         run: ./script/release.sh "${{ inputs.version }}" "${{ inputs.fork_ref }}" --commit
 
       - name: Push
