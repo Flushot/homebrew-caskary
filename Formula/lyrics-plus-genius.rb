@@ -1,5 +1,7 @@
+# Forked from spicetify's bundled lyrics-plus at v2.44.0. Rebase `genius-sync`
+# onto a newer spicetify tag to move that base version.
 class LyricsPlusGenius < Formula
-  desc "Genius annotations on Spotify synced lyrics (spicetify lyrics-plus, base v2.44.0)"
+  desc "Genius annotations on Spotify synced lyrics, via spicetify lyrics-plus"
   homepage "https://github.com/Flushot/spicetify-cli/tree/genius-sync"
   url "https://chris.cask.caskary.dev/REPO/generic/lyrics-plus-genius/0.1.0/lyrics-plus-genius-0.1.0.tar.gz"
   sha256 "80080d2d5c70dd7b9389f1df277771d4b87af11f9d2e9353a32c6d4453a80134"

@@ -2,6 +2,11 @@ name: Release
 
 # Manual rather than tag-driven: releases are occasional and the version is a
 # deliberate choice, not a consequence of pushing.
+#
+# Registry host and repository are inputs rather than repository variables — the
+# actionlint run inside `brew style` uses Homebrew's own config and flags any
+# `vars.*` this tap declares as undefined. Inputs also record what each release
+# targeted in the run log.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +17,13 @@ on:
         description: "Ref in the spicetify fork to build from"
         required: true
         default: "genius-sync"
+      caskary_repo:
+        description: "Caskary generic repository to publish into"
+        required: true
+      caskary_host:
+        description: "Caskary registry host"
+        required: true
+        default: "chris.cask.caskary.dev"
 
 jobs:
   release:
@@ -30,18 +42,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       # The same script that runs locally, so a CI build and a desk build cannot
-      # diverge. It is reproducible, so re-running on an unchanged ref is a no-op.
+      # diverge. It is reproducible, so re-running an unchanged ref is a no-op.
       - name: Release
         env:
-          CASKARY_HOST: ${{ vars.CASKARY_HOST || 'chris.cask.caskary.dev' }}
-          CASKARY_REPO: ${{ vars.CASKARY_REPO }}
+          CASKARY_HOST: ${{ inputs.caskary_host }}
+          CASKARY_REPO: ${{ inputs.caskary_repo }}
           CASKARY_TOKEN: ${{ secrets.CASKARY_TOKEN }}
-        run: |
-          if [ -z "$CASKARY_REPO" ]; then
-            echo "::error::CASKARY_REPO repository variable is not set"
-            exit 1
-          fi
-          ./script/release.sh "${{ inputs.version }}" "${{ inputs.fork_ref }}" --commit
+        run: ./script/release.sh "${{ inputs.version }}" "${{ inputs.fork_ref }}" --commit
 
       - name: Push
         run: git push
