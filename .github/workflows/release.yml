@@ -1,0 +1,47 @@
+name: Release
+
+# Manual rather than tag-driven: releases are occasional and the version is a
+# deliberate choice, not a consequence of pushing.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version (e.g. 0.1.0)"
+        required: true
+      fork_ref:
+        description: "Ref in the spicetify fork to build from"
+        required: true
+        default: "genius-sync"
+
+jobs:
+  release:
+    name: Build, publish, update formula
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout tap
+        uses: actions/checkout@v4
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # The same script that runs locally, so a CI build and a desk build cannot
+      # diverge. It is reproducible, so re-running on an unchanged ref is a no-op.
+      - name: Release
+        env:
+          CASKARY_HOST: ${{ vars.CASKARY_HOST || 'chris.cask.caskary.dev' }}
+          CASKARY_REPO: ${{ vars.CASKARY_REPO }}
+          CASKARY_TOKEN: ${{ secrets.CASKARY_TOKEN }}
+        run: |
+          if [ -z "$CASKARY_REPO" ]; then
+            echo "::error::CASKARY_REPO repository variable is not set"
+            exit 1
+          fi
+          ./script/release.sh "${{ inputs.version }}" "${{ inputs.fork_ref }}" --commit
+
+      - name: Push
+        run: git push

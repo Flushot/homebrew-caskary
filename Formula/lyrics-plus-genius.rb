@@ -1,0 +1,43 @@
+class LyricsPlusGenius < Formula
+  desc "Genius annotations on Spotify synced lyrics (spicetify lyrics-plus, base v2.44.0)"
+  homepage "https://github.com/Flushot/spicetify-cli/tree/genius-sync"
+  url "https://chris.cask.caskary.dev/REPO/generic/lyrics-plus-genius/0.1.0/lyrics-plus-genius-0.1.0.tar.gz"
+  sha256 "80080d2d5c70dd7b9389f1df277771d4b87af11f9d2e9353a32c6d4453a80134"
+  license "LGPL-2.1-only"
+
+  depends_on "spicetify-cli"
+
+  def install
+    pkgshare.install Dir["*"]
+  end
+
+  def caveats
+    <<~EOS
+      Point spicetify at it. This shadows the lyrics-plus bundled with
+      spicetify-cli, which stays installed and untouched:
+
+        ln -s #{opt_pkgshare} ~/.config/spicetify/CustomApps/lyrics-plus
+        spicetify config custom_apps lyrics-plus
+        spicetify apply
+
+      Then quit Spotify fully and reopen it.
+
+      To remove, restore Spotify rather than only re-applying — `spicetify apply`
+      injects but does not evict, so route files would otherwise be left behind:
+
+        rm ~/.config/spicetify/CustomApps/lyrics-plus
+        spicetify restore backup apply
+    EOS
+  end
+
+  test do
+    assert_path_exists pkgshare/"manifest.json"
+    assert_path_exists pkgshare/"AnnotationMatch.js"
+    assert_path_exists pkgshare/"GeniusAnnotations.js"
+
+    # The matcher ships its own assert-based self-check.
+    system "node", pkgshare/"AnnotationMatch.js"
+    system "node", "--check", pkgshare/"GeniusAnnotations.js"
+    system "node", "--check", pkgshare/"index.js"
+  end
+end
