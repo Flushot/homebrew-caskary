@@ -13,6 +13,9 @@ class LyricsPlusGenius < Formula
     pkgshare.install Dir["*"]
   end
 
+  # Nothing here touches Spotify. Patching it is spicetify's job, and a package
+  # that silently re-owned an unrelated application would be the wrong fix — so
+  # the prerequisite is documented rather than performed.
   def caveats
     <<~EOS
       Point spicetify at it. This shadows the lyrics-plus bundled with
@@ -23,6 +26,14 @@ class LyricsPlusGenius < Formula
         spicetify apply
 
       Then quit Spotify fully and reopen it.
+
+      If `spicetify apply` reports it cannot write to Spotify, take ownership of
+      the files it patches — grant it to yourself rather than to everyone:
+
+        sudo chown -R "$(whoami)" /Applications/Spotify.app/Contents/Resources
+
+      Spotify must be the build from spotify.com or `brew install --cask
+      spotify`; the Mac App Store build is sandboxed and cannot be patched.
 
       To remove, restore Spotify rather than only re-applying — `spicetify apply`
       injects but does not evict, so route files would otherwise be left behind:
