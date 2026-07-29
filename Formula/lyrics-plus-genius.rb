@@ -32,14 +32,22 @@ class LyricsPlusGenius < Formula
     EOS
   end
 
+  # Deliberately runs no JavaScript. `brew test` could not execute node at all
+  # here — even `node --version` failed — so a runtime check makes the formula
+  # untestable rather than better tested. The modules carry their own assert-based
+  # self-checks, run from the source tree; this verifies the *install*.
   test do
-    assert_path_exists pkgshare/"manifest.json"
-    assert_path_exists pkgshare/"AnnotationMatch.js"
-    assert_path_exists pkgshare/"GeniusAnnotations.js"
+    %w[
+      AnnotationMatch.js GeniusAnnotations.js Translation.js
+      index.js manifest.json style.css
+    ].each { |file| assert_path_exists pkgshare/file }
 
-    # The matcher ships its own assert-based self-check.
-    system "node", pkgshare/"AnnotationMatch.js"
-    system "node", "--check", pkgshare/"GeniusAnnotations.js"
-    system "node", "--check", pkgshare/"index.js"
+    # spicetify reads the manifest to decide what to load, and every module must
+    # be listed there. Parsing it catches a truncated or corrupted download here
+    # rather than as a Spotify client that silently loads half the app.
+    manifest = JSON.parse((pkgshare/"manifest.json").read)
+    %w[AnnotationMatch.js Translation.js GeniusAnnotations.js].each do |module_file|
+      assert_includes manifest["subfiles"], module_file
+    end
   end
 end
