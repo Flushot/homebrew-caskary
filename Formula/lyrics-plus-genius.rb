@@ -3,8 +3,8 @@
 class LyricsPlusGenius < Formula
   desc "Genius annotations on Spotify synced lyrics, via spicetify lyrics-plus"
   homepage "https://github.com/Flushot/spicetify-cli/tree/genius-sync"
-  url "https://chris.cask.caskary.dev/REPO/generic/lyrics-plus-genius/0.1.0/lyrics-plus-genius-0.1.0.tar.gz"
-  sha256 "80080d2d5c70dd7b9389f1df277771d4b87af11f9d2e9353a32c6d4453a80134"
+  url "https://chris.cask.caskary.dev/packages/generic/lyrics-plus-genius/0.2.0/lyrics-plus-genius-0.2.0.tar.gz"
+  sha256 "22bd6c082985f33e8a92807cc94a5b000f6b3ea27708821400ae9fb120b43693"
   license "LGPL-2.1-only"
 
   depends_on "spicetify-cli"
