@@ -22,6 +22,11 @@ active line matches one, and nothing otherwise.
 
 Source: [`Flushot/spicetify-cli`, branch `genius-sync`](https://github.com/Flushot/spicetify-cli/tree/genius-sync).
 
+Full setup — requirements, pointing spicetify at it, enabling translation, the
+development loop, and removal — is in
+[`INSTALL.md`](https://github.com/Flushot/spicetify-cli/blob/genius-sync/CustomApps/lyrics-plus/INSTALL.md)
+beside the app.
+
 Installing does not modify spicetify — the package lands in `share/` and you point
 spicetify at it. A user-level custom app shadows the one bundled with the CLI, so
 stock `spicetify-cli` stays installed and untouched. `brew info lyrics-plus-genius`
